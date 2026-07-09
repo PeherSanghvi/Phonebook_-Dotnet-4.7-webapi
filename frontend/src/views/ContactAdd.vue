@@ -56,28 +56,35 @@ async function handleSubmit(formData) {
     toastStore.success('Contact created', `${formData.name} has been added to your phonebook.`)
     router.push('/')
   } catch (error) {
+    // .NET backend returns { success, message } — not FastAPI's { detail }
+    const msg = error.response?.data?.message || error.response?.data?.detail || ''
+
     if (error.response?.status === 409) {
-      const detail = error.response.data?.detail || ''
-      if (detail.includes('phone')) {
+      if (msg.toLowerCase().includes('phone')) {
         serverErrors.value.phone_number = 'A contact with this phone number already exists.'
-      } else if (detail.includes('email')) {
+      } else if (msg.toLowerCase().includes('email')) {
         serverErrors.value.email = 'A contact with this email already exists.'
       } else {
-        toastStore.error('Error', detail || 'A contact with this information already exists.')
+        toastStore.error('Error', msg || 'A contact with this information already exists.')
       }
-    } else if (error.response?.status === 422) {
-      const errors = error.response.data?.detail || []
-      if (Array.isArray(errors)) {
-        errors.forEach(err => {
-          const field = err.loc?.[1] || err.loc?.[0]
-          if (field) {
-            serverErrors.value[field] = err.msg
-          }
-        })
+    } else if (error.response?.status === 400) {
+      // ModelState validation errors: { success, message, errors: { field: [msgs] } }
+      const fieldErrors = error.response?.data?.errors || {}
+      let handled = false
+      for (const [field, messages] of Object.entries(fieldErrors)) {
+        const key = field.toLowerCase()
+        // Map C# PascalCase field names back to the snake_case keys the form uses
+        const formKey = key === 'phonenumber' ? 'phone_number' : key
+        serverErrors.value[formKey] = Array.isArray(messages) ? messages[0] : messages
+        handled = true
       }
-      toastStore.error('Validation Error', 'Please check the form and try again.')
+      if (!handled) {
+        toastStore.error('Validation Error', msg || 'Please check the form and try again.')
+      } else {
+        toastStore.error('Validation Error', 'Please check the highlighted fields.')
+      }
     } else {
-      toastStore.error('Error', error.message || 'Failed to create contact. Please try again.')
+      toastStore.error('Error', msg || error.message || 'Failed to create contact. Please try again.')
     }
   } finally {
     isSubmitting.value = false

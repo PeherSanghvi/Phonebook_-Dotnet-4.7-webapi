@@ -45,14 +45,10 @@ namespace Phonebook.API.Middleware
 
                 default:
                     statusCode = HttpStatusCode.InternalServerError;
-#if DEBUG
-                    message    = ex.GetType().Name + ": " + ex.Message
-                                 + (ex.InnerException != null
-                                    ? " | Inner: " + ex.InnerException.Message
-                                    : "");
-#else
                     message    = "An unexpected error occurred. Please try again later.";
-#endif
+                    System.Diagnostics.Trace.TraceError(
+                        "[GlobalExceptionFilter] Unhandled {0}: {1}\n{2}",
+                        ex.GetType().FullName, ex.Message, ex.StackTrace);
                     break;
             }
 

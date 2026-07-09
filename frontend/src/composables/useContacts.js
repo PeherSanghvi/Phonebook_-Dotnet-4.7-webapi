@@ -26,7 +26,7 @@ export function useContacts() {
 
       contacts.value = response.data.data
       total.value = response.data.total
-      totalPages.value = response.data.total_pages
+      totalPages.value = response.data.total_pages ?? response.data.totalPages ?? 0
     } catch (err) {
       error.value = err.response?.data?.detail || 'Failed to fetch contacts'
       throw err

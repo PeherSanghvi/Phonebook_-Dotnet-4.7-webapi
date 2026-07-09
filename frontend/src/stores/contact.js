@@ -20,7 +20,7 @@ export const useContactStore = defineStore('contact', () => {
       const response = await contactService.getAll(params)
       contacts.value = response.data.data
       total.value = response.data.total
-      totalPages.value = response.data.total_pages
+      totalPages.value = response.data.total_pages ?? response.data.totalPages ?? 0
       return response.data
     } catch (err) {
       error.value = err.response?.data?.detail || err.message || 'Failed to fetch contacts'
