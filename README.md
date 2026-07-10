@@ -1,22 +1,24 @@
-# Phonebook Application (.NET Framework 4.7)
+# Phonebook Application (Clojure + Vue 3)
 
-A full-stack Phonebook application built with **ASP.NET Web API (.NET Framework 4.7)** and **Vue 3**, featuring JWT Authentication, Contact Management, MySQL database, and a modern responsive UI.
+A full-stack Phonebook application built with **Clojure REST API** and **Vue 3**, featuring JWT Authentication, Contact Management, MySQL database integration, pagination, search, and a modern responsive UI.
 
 ---
 
 # Features
 
-- User Registration & Login
-- JWT Authentication
-- Contact CRUD (Create, Read, Update, Delete)
-- Search Contacts
-- Pagination
-- Email & Phone Validation
-- Duplicate Contact Detection
-- Responsive Vue 3 Frontend
-- MySQL Database
-- REST API
-- IIS Express Support
+* User Registration & Login
+* JWT Authentication
+* Contact CRUD (Create, Read, Update, Delete)
+* Search Contacts
+* Google-style Contact Suggestions / Autocomplete
+* Pagination Support
+* Email & Phone Validation
+* Duplicate Contact Detection
+* 10,000+ Contact Data Support
+* Responsive Vue 3 Frontend
+* MySQL Database
+* REST API
+* Token-based Authentication
 
 ---
 
@@ -24,44 +26,53 @@ A full-stack Phonebook application built with **ASP.NET Web API (.NET Framework 
 
 ## Backend
 
-- ASP.NET Web API (.NET Framework 4.7)
-- Entity Framework 6
-- MySQL
-- JWT Authentication
-- Newtonsoft.Json
+* Clojure
+* Ring
+* Jetty Server
+* next.jdbc
+* MySQL
+* JWT Authentication
+* HikariCP Connection Pool
+* JSON API Responses
 
 ## Frontend
 
-- Vue 3
-- Vite
-- Pinia
-- Vue Router
-- Axios
-- Tailwind CSS
+* Vue 3
+* Vite
+* Pinia
+* Vue Router
+* Axios
+* Tailwind CSS
+
+## Database
+
+* MySQL
 
 ---
 
 # Project Structure
 
 ```
-Phonebook_Dotnet_4.7_WebAPI/
+Phonebook_Application/
 │
-├── backend-dotnet/
-│   ├── Phonebook.API/
-│   │   ├── Controllers/
-│   │   ├── DTOs/
-│   │   ├── Models/
-│   │   ├── Services/
-│   │   ├── Repositories/
-│   │   ├── Middleware/
-│   │   ├── Helpers/
-│   │   ├── Data/
-│   │   ├── Migrations/
-│   │   └── App_Start/
+├── backend-clojure/
 │   │
-│   └── Phonebook.sln
+│   ├── src/
+│   │   └── phonebook/
+│   │       ├── core.clj
+│   │       ├── db.clj
+│   │       ├── models.clj
+│   │       ├── routes.clj
+│   │       ├── controllers/
+│   │       ├── services/
+│   │       ├── middleware/
+│   │       └── repositories/
+│   │
+│   ├── deps.edn
+│   └── README.md
 │
 ├── frontend/
+│   │
 │   ├── src/
 │   ├── public/
 │   ├── tests/
@@ -74,54 +85,76 @@ Phonebook_Dotnet_4.7_WebAPI/
 
 # Requirements
 
-- Visual Studio 2022
-- .NET Framework 4.7
-- Node.js 18+
-- MySQL Server
-- IIS Express
+Install:
+
+* Java JDK 21+
+* Clojure CLI
+* Node.js 18+
+* MySQL Server
 
 ---
 
 # Backend Setup
 
+Navigate to backend:
+
 ```bash
-cd backend-dotnet
+cd backend-clojure
 ```
 
-Restore NuGet packages.
+Install dependencies:
 
-Build the solution.
+```bash
+clj -P
+```
 
-Run using IIS Express.
+Configure MySQL connection.
 
-API will be available at:
+Example:
+
+```
+Database: phonebook
+Host: localhost
+Port: 3306
+Username: root
+Password: your_password
+```
+
+Start backend:
+
+```bash
+clj -M:run
+```
+
+Backend will start on:
 
 ```
 http://localhost:8080
-```
-
-Health endpoint:
-
-```
-http://localhost:8080/api/health
 ```
 
 ---
 
 # Frontend Setup
 
+Navigate:
+
 ```bash
 cd frontend
+```
+
+Install packages:
+
+```bash
 npm install
 ```
 
-Create `.env`
+Create `.env` file:
 
 ```env
 VITE_API_BASE_URL=http://localhost:8080/api
 ```
 
-Start development server
+Start Vue application:
 
 ```bash
 npm run dev
@@ -137,108 +170,155 @@ http://localhost:5173
 
 # Authentication Endpoints
 
-| Method | Endpoint |
-|---------|----------|
-| POST | /api/auth/register |
-| POST | /api/auth/login |
-| GET | /api/auth/me |
+| Method | Endpoint             |
+| ------ | -------------------- |
+| POST   | `/api/auth/register` |
+| POST   | `/api/auth/login`    |
+| GET    | `/api/auth/me`       |
 
 ---
 
 # Contact Endpoints
 
-| Method | Endpoint |
-|---------|----------|
-| GET | /api/contacts |
-| POST | /api/contacts |
-| GET | /api/contacts/{id} |
-| PUT | /api/contacts/{id} |
-| DELETE | /api/contacts/{id} |
+| Method | Endpoint             |
+| ------ | -------------------- |
+| GET    | `/api/contacts`      |
+| POST   | `/api/contacts`      |
+| GET    | `/api/contacts/{id}` |
+| PUT    | `/api/contacts/{id}` |
+| DELETE | `/api/contacts/{id}` |
+
+---
+
+# Search & Pagination
+
+Get paginated contacts:
+
+```
+GET /api/contacts?page=1&per_page=20
+```
+
+Response:
+
+```json
+{
+  "success": true,
+  "data": [],
+  "total": 10000,
+  "page": 1,
+  "per_page": 20,
+  "total_pages": 500
+}
+```
+
+Search contacts:
+
+```
+GET /api/contacts/search?q=john
+```
+
+Suggestions:
+
+```
+GET /api/contacts/suggestions?q=jo
+```
 
 ---
 
 # Running the Project
 
-## Backend
+## Start Backend
 
 ```bash
-cd backend-dotnet
+cd backend-clojure
+clj -M:run
 ```
 
-Run with IIS Express
+Backend:
 
-```powershell
-& "C:\Program Files\IIS Express\iisexpress.exe" /path:"<ProjectPath>\backend-dotnet\Phonebook.API" /port:8080
+```
+http://localhost:8080
 ```
 
 ---
 
-## Frontend
+## Start Frontend
+
+Open another terminal:
 
 ```bash
 cd frontend
 npm run dev
 ```
 
+Frontend:
+
+```
+http://localhost:5173
+```
+
 ---
 
 # Database
 
-Database: **MySQL**
-
-Update the connection string in:
+Database:
 
 ```
-Phonebook.API/Web.config
+MySQL
 ```
 
-Then run the application.
+Required tables:
+
+```
+users
+contacts
+```
+
+Example:
+
+```
+phonebook
+ ├── users
+ └── contacts
+```
+
+Database connection is configured in the backend database configuration file.
 
 ---
 
 # API Testing
 
-Use:
+Recommended tools:
 
-- Postman
-- Thunder Client
-- curl
+* Postman
+* Thunder Client
+* curl
 
-Example Health Check
+Health Check:
 
 ```
 GET http://localhost:8080/api/health
 ```
 
-Example Register
+Register User:
 
 ```
 POST http://localhost:8080/api/auth/register
 ```
 
+Login:
+
+```
+POST http://localhost:8080/api/auth/login
+```
+
+Create Contact:
+
+```
+POST http://localhost:8080/api/contacts
+```
+
 ---
-
-# Screenshots
-
-- Login Page
-- Register Page
-- Dashboard
-- Contacts
-- Add Contact
-- Edit Contact
-
-(Add screenshots here)
-
----
-
-# Future Improvements
-
-- Forgot Password
-- Profile Management
-- Contact Groups
-- Import/Export CSV
-- Dark Mode
-- Unit Tests
 
 ---
 

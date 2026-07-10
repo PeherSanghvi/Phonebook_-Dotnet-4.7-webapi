@@ -1,0 +1,27 @@
+{:server
+ {:port #or [#env PORT "8080"]
+  :host "0.0.0.0"}
+
+ :database
+ {:host            #or [#env DB_HOST     "localhost"]
+  :port            #or [#env DB_PORT     "3306"]
+  :name            #or [#env DB_NAME     "phonebook"]
+  :user            #or [#env DB_USER     "root"]
+  :password        #or [#env DB_PASSWORD "root"]
+  :pool-size       #or [#env DB_POOL_SIZE          "10"]
+  :conn-timeout-ms #or [#env DB_CONN_TIMEOUT_MS "30000"]}
+
+ :jwt
+ {:secret-key  #or [#env JWT_SECRET_KEY
+                    "3f8a92b1c7d4e6f0a2b5c8d1e4f7a0b3c6d9e2f5a8b1c4d7e0f3a6b9c2d5e8f1"]
+  :issuer      #or [#env JWT_ISSUER      "PhonebookAPI"]
+  :audience    #or [#env JWT_AUDIENCE    "PhonebookClient"]
+  :expire-mins #or [#env JWT_EXPIRE_MINS "1440"]}
+
+ :cors
+ {:allowed-origins #or [#env CORS_ALLOWED_ORIGINS
+                         "http://localhost:5173,http://localhost:80,http://frontend"]}
+
+ :app
+ {:name    "Phonebook API"
+  :version "1.0.0"}}
